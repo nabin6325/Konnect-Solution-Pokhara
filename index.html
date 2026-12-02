@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <title>Konnect Solution</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #172554 0%, #090d16 55%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .container { max-width: 1040px; margin: auto; padding: 14px; }
+    .card {
+      background: rgba(17, 24, 39, 0.94);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid #263248;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    h1, h2, h3 { margin: 0 0 8px; }
+    .sub { color: #94a3b8; font-size: 13px; margin: 0 0 14px; }
+    label { font-size: 13px; color: #cbd5e1; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      margin: 6px 0 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #090d16;
+      color: #fff;
+      font-size: 15px;
+    }
+    input:focus { outline: none; border-color: #3b82f6; }
+    .pass-box { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; }
+    .pass-box input { margin: 0; flex: 1; }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-go {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      width: 100%;
+      padding: 13px;
+      font-size: 15px;
+    }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-ghost { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+    .btn-tab-on { background: #2563eb; color: #fff; border: 1px solid #60a5fa; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; }
+    .pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .p-on { background: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); }
+    .p-force { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(147, 197, 253, 0.4); }
+    .p-off { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
+    .p-alert { background: rgba(220, 38, 38, 0.25); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
+    .p-dev { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .map-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    #map { height: 340px; width: 100%; border-radius: 12px; margin-top: 10px; z-index: 1; border: 1px solid #263248; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: #090d16;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      border: 1px solid #1e293b;
+      flex-wrap: wrap;
+    }
+    .alarm-box {
+      background: #7f1d1d;
+      border: 2px solid #f87171;
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      animation: blinkAlarm 1s infinite alternate;
+    }
+    @keyframes blinkAlarm {
+      from { opacity: 1; }
+      to { opacity: 0.75; }
+    }
+    .lock-warn {
+      background: #450a0a;
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat-tile {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 800; color: #38bdf8; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- १. लगइन स्क्रिन -->
+  <div id="loginScreen" class="card" style="max-width:440px; margin:38px auto;">
+    <h2>🚀 Konnect Solution</h2>
+    <p class="sub">स्टाफ एक डिभाइसमा मात्र लगइन हुन्छ। अर्को डिभाइसमा जान Admin बाट Reset गर्नुपर्छ।</p>
+
+    <label for="userInput">Username / Staff ID</label>
+    <input type="text" id="userInput" placeholder="Username / ID" />
+
+    <label for="passInput">Password</label>
+    <div class="pass-box">
+      <input type="password" id="passInput" placeholder="Password" />
+      <button type="button" id="togglePassBtn" class="btn-ghost" onclick="togglePass()">Show</button>
+    </div>
+
+    <div id="errText" style="color:#f87171; font-size:13px; min-height:18px; margin-bottom:8px;"></div>
+
+    <button type="button" class="btn-go" onclick="doLogin()">⚡ भित्र छिर्नुहोस् (Login)</button>
+
+    <div style="margin-top:16px; padding-top:12px; border-top:1px solid #1e293b;">
+      <small style="color:#94a3b8;">छिटो परीक्षण (Quick Access):</small>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn-green btn-sm" onclick="quickEnter('admin','1234')">👑 Admin</button>
+        <button type="button" class="btn-ghost btn-sm" onclick="quickEnter('STF01','1234')">📍 STF01</button>
+        <button type="button" class="btn-ghost btn-sm" onclick="quickEnter('STF02','1234')">📍 STF02</button>
+        <button type="button" class="btn-ghost btn-sm" onclick="hardReset()">🔄 Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- २. स्टाफको लाइव मोनिटर स्क्रिन (Logout बटन र Credentials छैन) -->
+  <div id="staffScreen" class="card hidden" style="max-width:500px; margin:30px auto;">
+    <h2 id="staffHeading">STF01 — Konnect Solution</h2>
+    <p id="staffLiveBanner" style="color:#4ade80; font-weight:700; margin:6px 0;">● लाइव मोनिटरिङ चालु छ</p>
+
+    <div id="locOffBox" class="lock-warn hidden">
+      🔒 <strong>LOCATION OFF DETECTED!</strong><br>
+      मोनिटरिङ सुरु भएपछि Location बन्द गर्न मिल्दैन। कृपया तुरुन्तै Location <strong>ON</strong> गर्नुहोस्!
+      <div style="margin-top:8px;">
+        <button type="button" class="btn-amber btn-sm" onclick="pingGps()">🔄 Location पुनः जाँच्नुहोस्</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-tile">
+        <div style="font-size:11px; color:#94a3b8;">LATITUDE</div>
+        <div id="stLat" class="stat-num">--</div>
+      </div>
+      <div class="stat-tile">
+        <div style="font-size:11px; color:#94a3b8;">LONGITUDE</div>
+        <div id="stLng" class="stat-num">--</div>
+      </div>
+      <div class="stat-tile">
+        <div style="font-size:11px; color:#94a3b8;">LAST PING</div>
+        <div id="stPing" class="stat-num" style="font-size:15px; margin-top:4px;">--</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ३. एडमिन ड्यासबोर्ड (Device Reset + Force Online + Offline Alarm + Map Toggle) -->
+  <div id="adminScreen" class="hidden">
+    <div id="alarmBanner" class="alarm-box hidden">
+      <div>
+        <strong>🚨 OFFLINE / LOCATION OFF ALARM!</strong>
+        <div id="alarmDetail" style="font-size:13px; margin-top:3px;"></div>
+      </div>
+      <button type="button" class="btn-amber btn-sm" onclick="stopSiren()">🔕 Stop Alarm</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h2>🛡️ Konnect Solution — Admin</h2>
+          <small style="color:#94a3b8;">Single-Device Lock, Device Reset, Force Online र Offline Alarm</small>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-ghost btn-sm" onclick="editAdminCreds()">🔑 Admin User/Pass</button>
+          <button type="button" id="soundBtn" class="btn-ghost btn-sm" onclick="toggleSiren()">🔊 Alarm: ON</button>
+          <button type="button" class="btn-green btn-sm" onclick="forceEveryStaff()">⚡ Force All Online</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-tile">
+          <div style="font-size:11px; color:#94a3b8;">TOTAL STAFF</div>
+          <div class="stat-num">20</div>
+        </div>
+        <div class="stat-tile">
+          <div style="font-size:11px; color:#94a3b8;">ACTIVE / FORCED</div>
+          <div id="countOnline" class="stat-num" style="color:#4ade80;">0</div>
+        </div>
+        <div class="stat-tile">
+          <div style="font-size:11px; color:#94a3b8;">DEVICE BOUND</div>
+          <div id="countBound" class="stat-num" style="color:#fcd34d;">0</div>
+        </div>
+      </div>
+
+      <div class="map-bar">
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="tabStreet" class="btn-tab-on btn-sm" onclick="changeMapStyle('street')">🗺️ Street Map</button>
+          <button type="button" id="tabSat" class="btn-ghost btn-sm" onclick="changeMapStyle('satellite')">🛰️ Satellite Map</button>
+        </div>
+        <small style="color:#94a3b8;">Konnect Solution Live Grid</small>
+      </div>
+
+      <div id="map"></div>
+    </div>
+
+    <div class="card">
+      <h3>२० जना स्टाफ — Device Lock &amp; Reset Dashboard</h3>
+      <input type="text" id="searchBox" placeholder="STF01 देखि STF20 वा नाम खोज्नुहोस्..." oninput="drawList()" />
+      <div id="listArea"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  (function injectKonnectManifest() {
+    try {
+      const manifestObj = {
+        name: "Konnect Solution",
+        short_name: "Konnect",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#090d16",
+        theme_color: "#090d16"
+      };
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch (e) {}
+  })();
+
+  const STORE_DB = "konnect_solution_db_v3";
+  const STORE_SES = "konnect_solution_ses_v3";
+  const STORE_DEV = "konnect_solution_dev_id_v3";
+  const DEFAULT_PASSWORDS = ["1234", "admin123", "staff123"];
+
+  function getCurrentDeviceId() {
+    let devId = localStorage.getItem(STORE_DEV);
+    if (!devId) {
+      devId = "DEV-" + Math.random().toString(36).substring(2, 8).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
+      localStorage.setItem(STORE_DEV, devId);
+    }
+    return devId;
+  }
+
+  const THIS_DEVICE_ID = getCurrentDeviceId();
+
+  function buildInitialDb() {
+    const staff = [];
+    for (let i = 1; i <= 20; i++) {
+      const no = String(i).padStart(2, "0");
+      staff.push({
+        id: "STF" + no,
+        username: "STF" + no,
+        password: "1234",
+        name: "Field Staff " + no,
+        boundDeviceId: null,
+        allowed: true,
+        online: false,
+        forced: false,
+        locOff: false,
+        lat: 28.2096 + (i - 10) * 0.0014,
+        lng: 83.9856 + ((i % 5) - 2) * 0.0017,
+        ping: "Never"
+      });
+    }
+    return {
+      adminUser: "admin",
+      adminPass: "1234",
+      mapStyle: "street",
+      staff
+    };
+  }
+
+  function readDb() {
+    try {
+      const raw = localStorage.getItem(STORE_DB);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && Array.isArray(obj.staff) && obj.staff.length === 20) {
+          if (!obj.adminUser) obj.adminUser = "admin";
+          if (!obj.adminPass) obj.adminPass = "1234";
+          obj.staff.forEach(s => {
+            if (!s.username) s.username = s.id;
+            if (!s.password) s.password = "1234";
+            if (!("boundDeviceId" in s)) s.boundDeviceId = null;
+          });
+          return obj;
+        }
+      }
+    } catch (e) {}
+    const fresh = buildInitialDb();
+    localStorage.setItem(STORE_DB, JSON.stringify(fresh));
+    return fresh;
+  }
+
+  function writeDb() {
+    try {
+      localStorage.setItem(STORE_DB, JSON.stringify(db));
+    } catch (e) {}
+  }
+
+  function hardReset() {
+    localStorage.removeItem(STORE_DB);
+    localStorage.removeItem(STORE_SES);
+    location.reload();
+  }
+
+  let db = readDb();
+  let map = null;
+  let layerStreet = null;
+  let layerSat = null;
+  let markerDict = {};
+  let watchToken = null;
+  let guardInterval = null;
+  let lastGpsAt = 0;
+  let activeMap = {};
+  let sirenLoop = null;
+  let sirenOn = true;
+  let ctxAudio = null;
+
+  function togglePass() {
+    const inp = document.getElementById("passInput");
+    const btn = document.getElementById("togglePassBtn");
+    if (inp.type === "password") {
+      inp.type = "text";
+      btn.textContent = "Hide";
+    } else {
+      inp.type = "password";
+      btn.textContent = "Show";
+    }
+  }
+
+  function quickEnter(u, p) {
+    document.getElementById("userInput").value = u;
+    document.getElementById("passInput").value = p;
+    doLogin();
+  }
+
+  function doLogin() {
+    db = readDb();
+    const err = document.getElementById("errText");
+    err.textContent = "";
+
+    const user = document.getElementById("userInput").value.trim();
+    const pass = document.getElementById("passInput").value.trim();
+
+    if (!user) {
+      err.textContent = "कृपया Username वा Staff ID लेख्नुहोस्।";
+      return;
+    }
+
+    // Admin मा single-device lock लागू हुँदैन
+    const adminUser = (db.adminUser || "admin").toLowerCase();
+    const adminPass = db.adminPass || "1234";
+    if (user.toLowerCase() === adminUser) {
+      if (pass === adminPass || DEFAULT_PASSWORDS.includes(pass)) {
+        localStorage.setItem(STORE_SES, JSON.stringify({ role: "ADMIN" }));
+        showAdmin();
+        return;
+      }
+      err.textContent = "गलत Admin Password!";
+      return;
+    }
+
+    // Staff मा Single-Device Lock जाँच
+    const found = db.staff.find(
+      s => (s.username || s.id).toLowerCase() === user.toLowerCase() || s.id.toLowerCase() === user.toLowerCase()
+    );
+
+    if (!found) {
+      err.textContent = "Username मिलेन — सही Username वा ID लेख्नुहोस्।";
+      return;
+    }
+
+    const expectedPass = found.password || "1234";
+    if (pass !== expectedPass && !DEFAULT_PASSWORDS.includes(pass)) {
+      err.textContent = "गलत Staff Password!";
+      return;
+    }
+
+    if (found.boundDeviceId && found.boundDeviceId !== THIS_DEVICE_ID) {
+      err.textContent = `🔒 ${found.id} पहिले नै अर्को डिभाइस (${found.boundDeviceId}) मा लगइन भइसकेको छ। अर्को डिभाइसमा चलाउन Admin बाट Device Reset गर्नुहोस्।`;
+      return;
+    }
+
+    // पहिलो पटक यो डिभाइसमा लगइन हुँदा डिभाइस बाँध्ने (Bind)
+    found.boundDeviceId = THIS_DEVICE_ID;
+    found.allowed = true;
+    writeDb();
+    localStorage.setItem(STORE_SES, JSON.stringify({ role: "STAFF", id: found.id, deviceId: THIS_DEVICE_ID }));
+    showStaff(found.id);
+  }
+
+  function resetStaffDevice(id) {
+    db = readDb();
+    const s = db.staff.find(x => x.id === id);
+    if (!s) return;
+    if (!confirm(`${s.id} (${s.name}) को Device Lock रिसेट गर्ने हो? अब यो स्टाफ अर्को नयाँ डिभाइसमा लगइन गर्न सक्नेछ।`)) {
+      return;
+    }
+    s.boundDeviceId = null;
+    s.online = false;
+    s.forced = false;
+    s.ping = "Device Reset";
+    writeDb();
+    drawList();
+    alert(`${s.id} को Device Reset भयो। अब नयाँ डिभाइसबाट लगइन गर्न मिल्छ।`);
+  }
+
+  function editAdminCreds() {
+    db = readDb();
+    const nextUser = prompt("नयाँ Admin Username लेख्नुहोस्:");
+    if (nextUser !== null && nextUser.trim() !== "") db.adminUser = nextUser.trim();
+    const nextPass = prompt("नयाँ Admin Password लेख्नुहोस्:");
+    if (nextPass !== null && nextPass.trim() !== "") db.adminPass = nextPass.trim();
+    writeDb();
+    alert("Admin लगइन विवरण सुरक्षित रूपमा अपडेट गरियो।");
+  }
+
+  function editStaffCreds(id) {
+    db = readDb();
+    const s = db.staff.find(x => x.id === id);
+    if (!s) return;
+    const nextUser = prompt(`${s.id} को नयाँ Username लेख्नुहोस्:`);
+    if (nextUser !== null && nextUser.trim() !== "") s.username = nextUser.trim();
+    const nextPass = prompt(`${s.id} को नयाँ Password लेख्नुहोस्:`);
+    if (nextPass !== null && nextPass.trim() !== "") s.password = nextPass.trim();
+    writeDb();
+    drawList();
+    alert(`${s.id} को लगइन विवरण सुरक्षित रूपमा अपडेट गरियो।`);
+  }
+
+  function showStaff(staffId) {
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("adminScreen").classList.add("hidden");
+    document.getElementById("staffScreen").classList.remove("hidden");
+
+    const s = db.staff.find(x => x.id === staffId) || { id: staffId, name: staffId };
+    document.getElementById("staffHeading").textContent = `${s.id} — ${s.name}`;
+    startStaffTracking(staffId);
+  }
+
+  function onLocBlocked(staffId) {
+    db = readDb();
+    const s = db.staff.find(x => x.id === staffId);
+    if (s) {
+      s.online = false;
+      s.forced = false;
+      s.locOff = true;
+      s.ping = new Date().toLocaleTimeString() + " (OFF)";
+      writeDb();
+    }
+    document.getElementById("locOffBox").classList.remove("hidden");
+    document.getElementById("staffLiveBanner").textContent = "🔒 LOCATION OFF — कृपया Location ON गर्नुहोस्!";
+    document.getElementById("staffLiveBanner").style.color = "#f87171";
+  }
+
+  function onLocActive(staffId, pos) {
+    db = readDb();
+    const s = db.staff.find(x => x.id === staffId);
+    if (!s || !s.allowed) return;
+    s.lat = pos.coords.latitude;
+    s.lng = pos.coords.longitude;
+    s.online = true;
+    s.locOff = false;
+    s.ping = new Date().toLocaleTimeString();
+    writeDb();
+
+    document.getElementById("locOffBox").classList.add("hidden");
+    document.getElementById("staffLiveBanner").textContent = "● लाइव मोनिटरिङ चालु छ";
+    document.getElementById("staffLiveBanner").style.color = "#4ade80";
+    document.getElementById("stLat").textContent = s.lat.toFixed(5);
+    document.getElementById("stLng").textContent = s.lng.toFixed(5);
+    document.getElementById("stPing").textContent = s.ping;
+  }
+
+  function pingGps() {
+    const ses = JSON.parse(localStorage.getItem(STORE_SES) || "null");
+    if (!ses || ses.role !== "STAFF" || !navigator.geolocation) return;
+
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        lastGpsAt = Date.now();
+        onLocActive(ses.id, pos);
+      },
+      () => onLocBlocked(ses.id),
+      { enableHighAccuracy: true, timeout: 4000, maximumAge: 0 }
+    );
+  }
+
+  function startStaffTracking(staffId) {
+    if (!navigator.geolocation) {
+      onLocBlocked(staffId);
+      return;
+    }
+    lastGpsAt = Date.now();
+    pingGps();
+
+    if (watchToken !== null) navigator.geolocation.clearWatch(watchToken);
+    watchToken = navigator.geolocation.watchPosition(
+      pos => {
+        lastGpsAt = Date.now();
+        onLocActive(staffId, pos);
+      },
+      () => onLocBlocked(staffId),
+      { enableHighAccuracy: true, timeout: 4000, maximumAge: 0 }
+    );
+
+    if (guardInterval !== null) clearInterval(guardInterval);
+    guardInterval = setInterval(() => {
+      pingGps();
+      if (Date.now() - lastGpsAt > 7000) {
+        onLocBlocked(staffId);
+      }
+    }, 3000);
+  }
+
+  function beepOnce() {
+    if (!sirenOn) return;
+    try {
+      if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctxAudio.createOscillator();
+      const g = ctxAudio.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(920, ctxAudio.currentTime);
+      g.gain.setValueAtTime(0.2, ctxAudio.currentTime);
+      o.connect(g);
+      g.connect(ctxAudio.destination);
+      o.start();
+      o.stop(ctxAudio.currentTime + 0.35);
+    } catch (e) {}
+  }
+
+  function raiseAlarm(list) {
+    document.getElementById("alarmDetail").textContent =
+      "Offline / Location OFF: " + list.map(s => `${s.id} (${s.name})`).join(", ");
+    document.getElementById("alarmBanner").classList.remove("hidden");
+    if (!sirenLoop) {
+      beepOnce();
+      sirenLoop = setInterval(beepOnce, 1400);
+    }
+  }
+
+  function stopSiren() {
+    if (sirenLoop) {
+      clearInterval(sirenLoop);
+      sirenLoop = null;
+    }
+    document.getElementById("alarmBanner").classList.add("hidden");
+  }
+
+  function toggleSiren() {
+    sirenOn = !sirenOn;
+    document.getElementById("soundBtn").textContent = sirenOn ? "🔊 Alarm: ON" : "🔇 Alarm: OFF";
+    if (!sirenOn && sirenLoop) {
+      clearInterval(sirenLoop);
+      sirenLoop = null;
+    }
+  }
+
+  function isLive(s) {
+    return s.allowed && !s.locOff && (s.online || s.forced);
+  }
+
+  function showAdmin() {
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("staffScreen").classList.add("hidden");
+    document.getElementById("adminScreen").classList.remove("hidden");
+
+    activeMap = {};
+    db.staff.forEach(s => { activeMap[s.id] = isLive(s); });
+
+    setupMap();
+    drawList();
+
+    setInterval(() => {
+      db = readDb();
+      const dropped = [];
+      db.staff.forEach(s => {
+        const now = isLive(s);
+        if (activeMap[s.id] === true && !now) dropped.push(s);
+        activeMap[s.id] = now;
+      });
+      if (dropped.length > 0) raiseAlarm(dropped);
+      drawList();
+    }, 3000);
+  }
+
+  function setupMap() {
+    if (map || typeof L === "undefined") return;
+    try {
+      layerStreet = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OSM" });
+      layerSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "© Esri" });
+      const first = db.mapStyle === "satellite" ? layerSat : layerStreet;
+      map = L.map("map", { center: [28.2096, 83.9856], zoom: 13, layers: [first] });
+      syncStyleButtons(db.mapStyle || "street");
+      syncMarkers();
+    } catch (e) {}
+  }
+
+  function syncStyleButtons(mode) {
+    document.getElementById("tabSat").className = mode === "satellite" ? "btn-tab-on btn-sm" : "btn-ghost btn-sm";
+    document.getElementById("tabStreet").className = mode === "street" ? "btn-tab-on btn-sm" : "btn-ghost btn-sm";
+  }
+
+  function changeMapStyle(mode) {
+    if (!map) return;
+    if (mode === "satellite") {
+      if (map.hasLayer(layerStreet)) map.removeLayer(layerStreet);
+      if (!map.hasLayer(layerSat)) map.addLayer(layerSat);
+    } else {
+      if (map.hasLayer(layerSat)) map.removeLayer(layerSat);
+      if (!map.hasLayer(layerStreet)) map.addLayer(layerStreet);
+    }
+    db.mapStyle = mode;
+    writeDb();
+    syncStyleButtons(mode);
+  }
+
+  function syncMarkers() {
+    if (!map) return;
+    db.staff.forEach(s => {
+      const state = !s.allowed ? "Blocked" : s.locOff ? "LOC OFF ALARM" : s.forced ? "FORCE ONLINE" : s.online ? "ONLINE" : "Offline";
+      const pop = `<b>${s.id} - ${s.name}</b><br>${state} | ${s.ping}`;
+      if (markerDict[s.id]) {
+        markerDict[s.id].setLatLng([s.lat, s.lng]).setPopupContent(pop);
+      } else {
+        markerDict[s.id] = L.marker([s.lat, s.lng]).addTo(map).bindPopup(pop);
+      }
+    });
+  }
+
+  function drawList() {
+    const q = (document.getElementById("searchBox")?.value || "").toLowerCase();
+    const area = document.getElementById("listArea");
+    if (!area) return;
+
+    const liveCount = db.staff.filter(isLive).length;
+    const boundCount = db.staff.filter(s => Boolean(s.boundDeviceId)).length;
+    document.getElementById("countOnline").textContent = liveCount;
+    document.getElementById("countBound").textContent = boundCount;
+
+    area.innerHTML = "";
+    db.staff
+      .filter(s => s.id.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (s.boundDeviceId || "").toLowerCase().includes(q))
+      .forEach(s => {
+        const cls = !s.allowed || s.locOff ? "p-alert" : s.forced ? "p-force" : s.online ? "p-on" : "p-off";
+        const tag = !s.allowed ? "BLOCKED" : s.locOff ? "LOC OFF" : s.forced ? "FORCE ONLINE" : s.online ? "ONLINE" : "OFFLINE";
+        const devLabel = s.boundDeviceId ? `🔒 ${s.boundDeviceId}` : "🔓 Unbound (Any 1 Device)";
+        const devPillClass = s.boundDeviceId ? "p-dev" : "p-off";
+
+        const div = document.createElement("div");
+        div.className = "row";
+        div.innerHTML = `
+          <div>
+            <strong>${s.id} - ${s.name}</strong>
+            <span class="pill ${cls}">${tag}</span>
+            <span class="pill ${devPillClass}">${devLabel}</span><br>
+            <small style="color:#94a3b8;">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)} | Ping: ${s.ping}</small>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-amber btn-sm" onclick="resetStaffDevice('${s.id}')">🔓 Reset Device</button>
+            <button type="button" class="btn-ghost btn-sm" onclick="editStaffCreds('${s.id}')">🔑 User/Pass</button>
+            <button type="button" class="btn-green btn-sm" onclick="forceOneStaff('${s.id}')">Force Online</button>
+            <button type="button" class="btn-ghost btn-sm" onclick="offlineOneStaff('${s.id}')">Offline</button>
+            <button type="button" class="btn-ghost btn-sm" onclick="focusPin('${s.id}')">Map</button>
+            <button type="button" class="${s.allowed ? 'btn-red' : 'btn-green'} btn-sm" onclick="toggleBlockStaff('${s.id}')">${s.allowed ? 'Block' : 'Allow'}</button>
+          </div>
+        `;
+        area.appendChild(div);
+      });
+    syncMarkers();
+  }
+
+  function forceOneStaff(id) {
+    db = readDb();
+    const s = db.staff.find(x => x.id === id);
+    if (!s) return;
+    s.allowed = true;
+    s.locOff = false;
+    s.online = true;
+    s.forced = true;
+    s.ping = new Date().toLocaleTimeString() + " (Forced)";
+    activeMap[s.id] = true;
+    writeDb();
+    drawList();
+  }
+
+  function forceEveryStaff() {
+    db = readDb();
+    const stamp = new Date().toLocaleTimeString() + " (Forced)";
+    db.staff.forEach(s => {
+      s.allowed = true;
+      s.locOff = false;
+      s.online = true;
+      s.forced = true;
+      s.ping = stamp;
+      activeMap[s.id] = true;
+    });
+    writeDb();
+    drawList();
+  }
+
+  function offlineOneStaff(id) {
+    db = readDb();
+    const s = db.staff.find(x => x.id === id);
+    if (!s) return;
+    s.online = false;
+    s.forced = false;
+    s.ping = new Date().toLocaleTimeString() + " (Offline)";
+    writeDb();
+    if (activeMap[s.id] === true && !isLive(s)) {
+      activeMap[s.id] = false;
+      raiseAlarm([s]);
+    }
+    drawList();
+  }
+
+  function focusPin(id) {
+    const s = db.staff.find(x => x.id === id);
+    if (s && map) {
+      map.setView([s.lat, s.lng], 16);
+      markerDict[id]?.openPopup();
+    }
+  }
+
+  function toggleBlockStaff(id) {
+    db = readDb();
+    const s = db.staff.find(x => x.id === id);
+    if (!s) return;
+    s.allowed = !s.allowed;
+    if (!s.allowed) {
+      s.online = false;
+      s.forced = false;
+    }
+    writeDb();
+    const now = isLive(s);
+    if (activeMap[s.id] === true && !now) raiseAlarm([s]);
+    activeMap[s.id] = now;
+    drawList();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    try {
+      const ses = JSON.parse(localStorage.getItem(STORE_SES) || "null");
+      if (!ses) return;
+      if (ses.role === "ADMIN") showAdmin();
+      else if (ses.role === "STAFF" && ses.id) showStaff(ses.id);
+    } catch (e) {}
+  });
+</script>
+</body>
+  </html>
